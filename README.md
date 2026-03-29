@@ -70,11 +70,26 @@ In advanced stages, the focus shifts to improving query performance. Some optimi
 
 ### Easy Level
 1. Retrieve the names of all tracks that have more than 1 billion streams.
+``` mysql
+SELECT DISTINCT TRACK FROM SPOTIFY WHERE stream> 1000000000;
+```
 2. List all albums along with their respective artists.
+```mysql
+SELECT DISTINCT(album),artist FROM SPOTIFY ;
+```
 3. Get the total number of comments for tracks where `licensed = TRUE`.
+```mysql
+SELECT SUM(COMMENTS) FROM SPOTIFY WHERE licensed = 'TRUE';
+```
 4. Find all tracks that belong to the album type `single`.
+```mysql
+select distinct(track) from spotify where album_type='single';
+```
 5. Count the total number of tracks by each artist.
+```mysql
+select distinct(artist),count(track )from spotify group by distinct(artist) ORDER BY 2;
 
+```
 ### Medium Level
 1. Calculate the average danceability of tracks in each album.
 2. Find the top 5 tracks with the highest energy values.
