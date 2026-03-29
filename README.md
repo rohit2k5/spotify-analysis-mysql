@@ -92,16 +92,57 @@ select distinct(artist),count(track )from spotify group by distinct(artist) ORDE
 ```
 ### Medium Level
 1. Calculate the average danceability of tracks in each album.
+```mysql
+SELECT DISTINCT(album),AVG(danceability) as avrage_dancebility FROM SPOTIFY group by album ORDER BY 1;
+```
 2. Find the top 5 tracks with the highest energy values.
+```mysql
+SELECT TRACK as top_5_tracks,MAX(ENERGY) as energy_value FROM SPOTIFY GROUP BY 1 ORDER BY 2 DESC LIMIT 5;
+```
 3. List all tracks along with their views and likes where `official_video = TRUE`.
+```mysql
+SELECT TRACK,sum(VIEWS) total_views,sum(LIKES) total_likes FROM SPOTIFY WHERE OFFICIAL_VIDEO ='true' group by 1 order by 2 desc;
+```
 4. For each album, calculate the total views of all associated tracks.
+```mysql
+SELECT album,track,SUM(VIEWS) total_views FROM SPOTIFY GROUP BY 1,2 order by 3 desc;
+```
 5. Retrieve the track names that have been streamed on Spotify more than YouTube.
-
+```mysql
+SELECT * 
+FROM (
+    SELECT  
+        track,
+        SUM(CASE WHEN most_played_on = 'YouTube' THEN stream ELSE 0 END) AS stream_on_youtube,
+        SUM(CASE WHEN most_played_on = 'Spotify' THEN stream ELSE 0 END) AS stream_on_spotify  
+    FROM spotify
+    GROUP BY track
+) AS t1
+WHERE stream_on_spotify > stream_on_youtube;
+```
 ### Advanced Level
 1. Find the top 3 most-viewed tracks for each artist using window functions.
+```mysql
+WITH ranking_artist AS 
+(SELECT
+	artist,
+	track,
+	SUM(views) AS total_view,
+	DENSE_RANK() OVER(PARTITION BY artist ORDER BY SUM(views) DESC) AS rank
+from spotify
+GROUP BY 1,2 
+ORDER BY 1,3 DESC
+)
+select * from ranking_artist 
+WHERE rank <= 3
+
+```
 2. Write a query to find tracks where the liveness score is above the average.
+```mysql
+select artist,track,liveness from spotify where liveness > (select avg(	liveness) from spotify);
+```
 3. **Use a `WITH` clause to calculate the difference between the highest and lowest energy values for tracks in each album.**
-```sql
+```mysql
 WITH cte
 AS
 (SELECT 
@@ -119,8 +160,27 @@ ORDER BY 2 DESC
 ```
    
 5. Find tracks where the energy-to-liveness ratio is greater than 1.2.
+```mysql
+SELECT 
+    artist,
+    track,
+    album,
+    energy_liveness
+FROM spotify
+WHERE energy_liveness > 1.2
+ORDER BY energy_liveness DESC;
+```
 6. Calculate the cumulative sum of likes for tracks ordered by the number of views, using window functions.
-
+```mysql
+ SELECT 
+    artist,
+    track,
+    views,
+    likes,
+    SUM(likes) OVER (ORDER BY views) AS cumulative_likes
+FROM spotify
+ORDER BY views;
+ ```
 
 Here’s an updated section for your **Spotify Advanced SQL Project and Query Optimization** README, focusing on the query optimization task you performed. You can include the specific screenshots and graphs as described.
 
